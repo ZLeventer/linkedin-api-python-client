@@ -1,8 +1,12 @@
 """
 Example call to fetch the member profile for the authorized member.
 
-The 3-legged member access token should include the 'r_liteprofile' scope, which
-is part of the Sign In With LinkedIn API product.
+The 3-legged member access token should include the 'openid' and 'profile' scopes,
+which are part of the Sign In With LinkedIn using OpenID Connect product.
+
+Note: The /me endpoint has been deprecated in favor of /userinfo, which returns
+OpenID Connect-compliant user claims (sub, name, given_name, family_name, picture,
+email, email_verified, locale).
 """
 
 import os, sys
@@ -21,7 +25,7 @@ if ACCESS_TOKEN is None:
         'A valid access token must be defined in the /examples/.env file under the variable name "ACCESS_TOKEN"'
     )
 
-PROFILE_RESOURCE = "/me"
+PROFILE_RESOURCE = "/userinfo"
 
 restli_client = RestliClient()
 
@@ -37,18 +41,20 @@ Usage with field projections
 response = restli_client.get(
     resource_path=PROFILE_RESOURCE,
     access_token=ACCESS_TOKEN,
-    query_params={"fields": "id,firstName:(localized),lastName"},
+    query_params={
+        "fields": "sub,name,given_name,family_name,email,email_verified,picture,locale"
+    },
 )
 print("\n\nUsage with field projections:", response.entity)
 
 """
-Usage with decoration of displayImage
+Usage with decoration of profile picture
 """
 response = restli_client.get(
     resource_path=PROFILE_RESOURCE,
     access_token=ACCESS_TOKEN,
     query_params={
-        "projection": "(id,firstName,lastName,profilePicture(displayImage~:playableStreams))"
+        "projection": "(sub,given_name,family_name,picture)"
     },
 )
 print("\n\nUsage with decoration:", response.entity)
